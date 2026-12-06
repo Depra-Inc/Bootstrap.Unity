@@ -110,7 +110,7 @@ namespace Depra.Bootstrap.Scenes
 
 			try
 			{
-				context.Compose(builder.Build(), root);
+				context.Compose(builder.Build(root));
 			}
 			catch (Exception composeError)
 			{
@@ -164,10 +164,10 @@ namespace Depra.Bootstrap.Scenes
 			return context;
 		}
 
-		private void Compose(IContainer container, IScope parent)
+		private void Compose(IContainer container)
 		{
 			_container = container;
-			Compose(container.CreateScope(parent));
+			Compose(container.CreateScope());
 		}
 
 #if UNITY_EDITOR

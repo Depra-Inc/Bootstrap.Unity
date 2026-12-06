@@ -48,7 +48,7 @@ namespace Depra.Bootstrap
 			if (context)
 			{
 				_owned.Add(new Releaser(context.Release));
-				context.Compose(_container.CreateScope(_scope));
+				context.Compose(_container.CreateScope());
 			}
 
 			SceneManager.sceneLoaded += OnSceneLoaded;
@@ -117,9 +117,7 @@ namespace Depra.Bootstrap
 		private ISceneEntryPoint[] ResolveEntryPoints() =>
 			_scope.CanResolve(typeof(IEnumerable<ISceneEntryPoint>))
 				? _scope.Resolve<IEnumerable<ISceneEntryPoint>>().ToArray()
-				: _scope.CanResolve(typeof(ISceneEntryPoint))
-					? new[] { _scope.Resolve<ISceneEntryPoint>() }
-					: Array.Empty<ISceneEntryPoint>();
+				: Array.Empty<ISceneEntryPoint>();
 
 		private bool TryEnter(Scene scene, out SceneContext context)
 		{
