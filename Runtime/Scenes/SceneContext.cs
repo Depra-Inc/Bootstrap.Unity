@@ -23,6 +23,7 @@ namespace Depra.Bootstrap.Scenes
 
 		[SerializeField] private SceneCompositionRoot[] _compositionRoots;
 
+		private IScope _root;
 		private IScope _scope;
 		private IContainer _container;
 		private int _composedCount;
@@ -69,6 +70,12 @@ namespace Depra.Bootstrap.Scenes
 				}
 			}
 
+			if (_scope != null)
+			{
+				LocatorBinding.Leave(_scope, _root);
+			}
+
+			_root = null;
 			try
 			{
 				_scope?.Dispose();
@@ -110,7 +117,7 @@ namespace Depra.Bootstrap.Scenes
 
 			try
 			{
-				context.Compose(builder.Build(root));
+				context.Compose(builder.Build(root), root);
 			}
 			catch (Exception composeError)
 			{
@@ -164,10 +171,13 @@ namespace Depra.Bootstrap.Scenes
 			return context;
 		}
 
-		private void Compose(IContainer container)
+		private void Compose(IContainer container, IScope root)
 		{
+			_root = root;
 			_container = container;
-			Compose(container.CreateScope());
+			var scope = container.CreateScope();
+			LocatorBinding.Enter(scope);
+			Compose(scope);
 		}
 
 #if UNITY_EDITOR

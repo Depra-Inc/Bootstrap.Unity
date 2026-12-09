@@ -30,6 +30,7 @@ namespace Depra.Bootstrap
 		{
 			_container = builder.Build();
 			_scope = _container.CreateScope();
+			LocatorBinding.Enter(_scope);
 		}
 
 		public void Compose(IScope scope, ICompositionRoot root)
@@ -73,6 +74,12 @@ namespace Depra.Bootstrap
 			_run = null;
 
 			var errors = new List<Exception>();
+			if (_screenContext)
+			{
+				Dispose(new Releaser(_screenContext.Release), errors);
+			}
+
+			_screenContext = null;
 			for (var index = _owned.Count - 1; index >= 0; index--)
 			{
 				Dispose(_owned[index], errors);
@@ -83,6 +90,7 @@ namespace Depra.Bootstrap
 			Dispose(_container, errors);
 			_scope = null;
 			_container = null;
+			LocatorBinding.Reset();
 			if (errors.Count != 0)
 			{
 				throw new AggregateException("Failed to stop the project.", errors);
